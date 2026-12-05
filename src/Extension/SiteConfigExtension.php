@@ -53,7 +53,9 @@ class SiteConfigExtension extends Extension
         'RobotsTXT' => 'Text',
         'RobotsPublishedPagesOnly' => 'Boolean',
 
-        'DefaultMetaTitle' => 'Varchar(255)'
+        'DefaultMetaTitle' => 'Varchar(255)',
+
+        'LLMsDescription' => 'Text',
     ];
 
     private static $has_one = [
@@ -112,5 +114,10 @@ Allow: /
         ]);
 
         $this->getOwner()->invokeWithExtensions('updateSEOFields', $fields);
+
+        $fields->addFieldsToTab('Root.SEO.LLMS', [
+            TextareaField::create('LLMsDescription', 'LLMs Description')
+        ]);
+
     }
 }
