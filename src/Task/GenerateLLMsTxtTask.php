@@ -8,15 +8,20 @@ use GuzzleHttp\Exception\GuzzleException;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Environment;
 use SilverStripe\Dev\BuildTask;
+use SilverStripe\PolyExecution\PolyOutput;
 use SilverStripe\SiteConfig\SiteConfig;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
 
 class GenerateLLMsTxtTask extends BuildTask
 {
     private const MAX_SITEMAP_DEPTH = 5;
 
-    private static string $segment = 'generate-llms';
-    protected $title = 'Generate llms.txt';
-    protected $description = 'Generates /public/llms.txt from /sitemap.xml with page titles and meta descriptions.';
+    protected static string $commandName = 'generate-llms';
+
+    protected string $title = 'Generate llms.txt';
+
+    protected static string $description = 'Generates /public/llms.txt from /sitemap.xml with page titles and meta descriptions.';
 
     /**
      * Page classes to exclude from llms.txt output.
@@ -29,7 +34,7 @@ class GenerateLLMsTxtTask extends BuildTask
      */
     private static array $excluded_classes = [];
 
-    public function run($request): void
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
         try {
             $baseUrl = $this->getBaseUrl();
@@ -90,8 +95,12 @@ class GenerateLLMsTxtTask extends BuildTask
             }
 
             echo "SUCCESS: wrote " . count($urls) . " URLs to {$filePath}\n";
+
+            return Command::SUCCESS;
         } catch (\Throwable $e) {
             echo "FAILURE: " . $e->getMessage() . "\n";
+
+            return Command::FAILURE;
         }
     }
 
